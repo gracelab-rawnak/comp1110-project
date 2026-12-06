@@ -34,7 +34,7 @@ def check_winner(board):
     # this for loop checks if "x" or "o" appears 4 times in a row vericlly      
     for row in range(rows - 3):
         for col in range(cols):
-            piece = boar[row][col]
+            piece = board[row][col]
             if piece != "." and all(board[row + p][col] == piece for p in range(4)):
                 return piece
             
