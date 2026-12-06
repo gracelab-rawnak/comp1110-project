@@ -25,7 +25,7 @@ def replay_game(moves):
     board = [["."] * 7  for row in range(6)] # this creates a empty 6x7 game board filled with dots
     player = "X"                             # sets the starting player as "X"
     for col in moves:                        # loops through every colum number in the list one by one
-        board = drop_peice(board, col, player)
+        board = drop_piece(board, col, player)
         player = "0" if player == "X" else "X" # switches the player turn for the next move
     return board
 
