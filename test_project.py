@@ -1,6 +1,6 @@
 # Zohairs Test 
 import pytest
-from project import parse_move, render_board, replay_game, save_game, load_game, legal_moves, drop_piece
+from project import parse_move, render_board, replay_game, save_game, load_game, legal_moves, drop_piece, check_winner, Board
 
 
 def test_parse_move():
@@ -28,7 +28,7 @@ def test_render_board():
     board_with_piece = drop_piece(empty_board, 0, "X")
     rendered_piece = render_board(board_with_piece)
     piece_lines = rendered_piece.split("\n")
-   assert piece_lines[5].startswith("X")
+    assert piece_lines[5].startswith("X")
 
 
 def test_replay_game(): 
@@ -36,7 +36,7 @@ def test_replay_game():
     assert replay_game([]) == empty_board
     board = replay_game([3, 3])
     assert board[5][3] == "X"
-    assert board[4][3] == "0"
+    assert board[4][3] == "O"
 
 
 def test_save_and_load_game(tmp_path):
@@ -80,8 +80,6 @@ def test_drop_piece():
     assert drop_piece(full_board, 0, "o") is None
 
 
-test_drop_piece()
-print("test_drop_piece passed")
 
 #2nd function test
 
@@ -103,8 +101,6 @@ def test_legal_moves():
     assert legal_moves(full_board) == []
 
 
-test_legal_moves()
-print("test_legal_moves passed")
 
 #3rd function test
 
@@ -148,8 +144,6 @@ def test_check_winner():
     assert check_winner(board) is None
 
 
-test_check_winner()
-print("test_check_winner passed")
 
 
 #Board  class test
@@ -179,8 +173,6 @@ def test_board_class():
     assert b.winner() == "x"
 
 
-test_board_class()
-print("test_board_class passed")
 
 
 # Rawnak's tests
