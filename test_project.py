@@ -181,3 +181,101 @@ def test_board_class():
 
 test_board_class()
 print("test_board_class passed")
+
+
+# Rawnak's tests
+
+from project import (opponent, winning_move, count_winning_moves,
+                     allows_double_threat, safe_moves, score_window,
+                     evaluate_board, choose_move)
+
+
+def empty():
+    """Return a fresh empty board for the tests below."""
+    return [["."] * 7 for _ in range(6)]
+
+
+def trap_board():
+    """Return a board where O playing column 3 lets X win on row 4."""
+    board = empty()
+    board[5][0] = "O"
+    board[5][1] = "O"
+    board[5][2] = "X"
+    for col in range(3):
+        board[4][col] = "X"
+    return board
+
+
+def test_opponent():
+    """Each piece maps to the other one."""
+    assert opponent("X") == "O"
+    assert opponent("O") == "X"
+
+
+def test_winning_move():
+    """Finds a horizontal win, and returns None when there is none."""
+    board = empty()
+    for col in range(3):
+        board[5][col] = "O"
+    assert winning_move(board, "O") == 3
+    assert winning_move(board, "X") is None
+    assert winning_move(empty(), "O") is None
+
+
+def test_count_winning_moves():
+    """An open three on the bottom row has two winning ends."""
+    board = empty()
+    for col in range(1, 4):
+        board[5][col] = "X"
+    assert count_winning_moves(board, "X") == 2
+    assert count_winning_moves(empty(), "X") == 0
+
+
+def test_allows_double_threat():
+    """Letting X build an open three loses; an empty board doesn't."""
+    board = empty()
+    board[5][2] = "X"
+    board[5][3] = "X"
+    assert allows_double_threat(board, "O") is True
+    assert allows_double_threat(empty(), "O") is False
+
+
+def test_safe_moves():
+    """Never play under a square the opponent needs to win."""
+    assert 3 not in safe_moves(trap_board(), "O")
+    assert safe_moves(empty(), "O") == [0, 1, 2, 3, 4, 5, 6]
+
+
+def test_score_window():
+    """Each kind of window gets its documented score."""
+    assert score_window(["O", "O", "O", "O"], "O") == 100
+    assert score_window(["O", "O", "O", "."], "O") == 5
+    assert score_window(["O", "O", ".", "."], "O") == 2
+    assert score_window(["X", "X", "X", "."], "O") == -4
+    assert score_window(["O", "X", ".", "."], "O") == 0
+
+
+def test_evaluate_board():
+    """A centre piece scores higher than a corner piece."""
+    centre = empty()
+    centre[5][3] = "O"
+    corner = empty()
+    corner[5][0] = "O"
+    assert evaluate_board(centre, "O") > evaluate_board(corner, "O")
+    assert evaluate_board(empty(), "O") == 0
+
+
+def test_choose_move():
+    """Win first, then block, then avoid traps, then prefer the centre."""
+    board = empty()
+    for col in range(3):
+        board[5][col] = "O"
+    assert choose_move(board, "O") == 3
+    board = empty()
+    for col in range(3):
+        board[5][col] = "X"
+    assert choose_move(board, "O") == 3
+    assert choose_move(trap_board(), "O") != 3
+    assert choose_move(empty(), "O") == 3
+    full = [["X"] * 7 for _ in range(6)]
+    assert choose_move(full, "O") is None
