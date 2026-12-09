@@ -2,6 +2,7 @@ rows = 6
 columns = 7
 
 def drop_piece(board, col, player):
+    """Drop player's piece into col and return a new board, or None if the column is full or out of range."""
     
     if col < 0 or col >= columns:            # rejects columns outside 0 to 6
         return None
@@ -14,6 +15,7 @@ def drop_piece(board, col, player):
         
 
 def legal_moves(board):
+    """Return a list of the columns (0 to 6) that are not full."""
     moves = []                         # this is an empty list for storing how many empty columns are left
     for col in range(columns):
         if board[0][col] == ".":       # if the top cell is empty, a piece can still be dropped in this column
@@ -22,6 +24,7 @@ def legal_moves(board):
     
     
 def check_winner(board):
+    """Return "X" or "O" for four in a row, "draw" if the board is full, otherwise None."""
     rows = len(board)
     cols = len(board[0])
     
@@ -67,11 +70,15 @@ def check_winner(board):
     
 
 class Board:                         # this makes a new datatype called Board
+    """One game: the grid and the list of moves played so far."""
+
     def __init__(self):              # This creates a board
+        """Start with an empty 6 x 7 grid and no moves."""
         self.grid = [["." for _ in range(columns)] for _ in range(rows)]
         self.history = []            # an empty list to remember moves
         
     def drop(self, col, player):
+        """Drop player's piece in col. Return True if it was played, False if the column is full."""
         new_grid = drop_piece(self.grid, col, player) # returns a new board after the piece is dropped
         if new_grid is None:
             return False                   # if the column is full the move fails 
@@ -80,12 +87,15 @@ class Board:                         # this makes a new datatype called Board
         return True
     
     def legal_moves(self):
+        """Return the columns of this grid that are not full."""
         return legal_moves(self.grid)    # returns the columns that are not full yet
     
     def winner(self):
+        """Return "X", "O", "draw" or None for this grid."""
         return check_winner(self.grid)    # returns either "x" or "o" depending on who got 4 in a row first
     
     def __str__(self):                # this function is for how to display our board
+        """Return the grid as text with column numbers 1 to 7 underneath."""
         result = ""
 
         for row in self.grid:
@@ -102,6 +112,7 @@ class Board:                         # this makes a new datatype called Board
 
 
 def parse_move(text, board):
+    """Turn typed text 1 to 7 into a column index 0 to 6, or None if invalid or the column is full."""
     text = text.strip()   # removes any accidental whitespace from both the beginning and end of the player's typed input string
     if not text.isdecimal():
         return None
@@ -118,6 +129,7 @@ def parse_move(text, board):
     return col
     
 def render_board(board):
+    """Return the board as printable text with 1 to 7 along the bottom."""
     lines = [" ".join(row) for row in board]
     lines.append("1 2 3 4 5 6 7")  # adds the numbers 1 to 7 at the very bottom
     return "\n".join(lines)  # glues al the lines together with new lines in between and sends back the text
@@ -125,6 +137,7 @@ def render_board(board):
 
 
 def replay_game(moves):
+    """Rebuild the board from a list of moves, X first, or None if a move is impossible."""
     board = [["."] * 7  for row in range(6)] # this creates a empty 6x7 game board filled with dots
     player = "X"                             # sets the starting player as "X"
     for col in moves:                        # loops through every colum number in the list one by one
@@ -137,6 +150,7 @@ def replay_game(moves):
 
 
 def save_game(moves, path):
+    """Write the moves to the file at path, one column number per line."""
     with open(path, "w") as file:  # Opens the file so we can write in it, and closes it safely when we're done
         for move in moves:        # Goes through each move in list one by one
             file.write(str(move) + "\n") # Turns the move number into text, writes it down, and hits "enter" so the next move goes on a new line
@@ -144,6 +158,7 @@ def save_game(moves, path):
 
 
 def load_game(path):
+    """Read moves from the file at path, or None if it is missing or damaged."""
     moves = []
     try:
         file = open(path, "r")
