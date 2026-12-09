@@ -14,4 +14,4 @@ test_project.py — Holds pytest tests that check if each function works right.
 
 requirements.txt — Lists the extra tools needed to run the project and tests, like pytest.
 
-data/ — Folder for saved game files (or sample move lists) used when saving or replaying games.
+
