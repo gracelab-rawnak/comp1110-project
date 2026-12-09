@@ -3,6 +3,8 @@ columns = 7
 
 def drop_piece(board, col, player):
     
+    if col < 0 or col >= columns:            # rejects columns outside 0 to 6
+        return None
     new_board = [row[:] for row in board]    # makes a copy of the board that is passed through here
     for row in range(5, -1, -1):             # makes it so that if a move is made it starts from the bottom row of the column
         if new_board[row][col] == ".":
@@ -89,7 +91,7 @@ class Board:                         # this makes a new datatype called Board
         for row in self.grid:
             result += " ".join(row) + "\n"
 
-        result += "0 1 2 3 4 5 6"    #column numbers
+        result += "1 2 3 4 5 6 7"    #column numbers
         return result
     
     
@@ -101,7 +103,7 @@ class Board:                         # this makes a new datatype called Board
 
 def parse_move(text, board):
     text = text.strip()   # removes any accidental whitespace from both the beginning and end of the player's typed input string
-    if not text.isdigit():
+    if not text.isdecimal():
         return None
 
     num = int(text)
@@ -127,7 +129,9 @@ def replay_game(moves):
     player = "X"                             # sets the starting player as "X"
     for col in moves:                        # loops through every colum number in the list one by one
         board = drop_piece(board, col, player)
-        player = "0" if player == "X" else "X" # switches the player turn for the next move
+        if board is None:                 # column full or out of range: damaged save
+            return None
+        player = "O" if player == "X" else "X" # switches the player turn for the next move
     return board
 
 
@@ -141,8 +145,16 @@ def save_game(moves, path):
 
 def load_game(path):
     moves = []
-    with open(path, "r") as file: # Opens the file in read mode ("r"), and safely closes it when finished.
+    try:
+        file = open(path, "r")
+    except FileNotFoundError:                    # no such file: nothing to load
+        return None
+    with file: # Opens the file in read mode ("r"), and safely closes it when finished.
         for line in file:
+            if line.strip() == "":               # skips blank lines
+                continue
+            if not line.strip().isdecimal():     # a line that is not a number means a damaged file
+                return None
             moves.append(int(line.strip())) # Cleans up any extra spaces or hidden enter keys (strip()), turns the text back into a number (int), and adds it to our list.
     return moves
 
