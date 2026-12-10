@@ -6,7 +6,7 @@ Connect Four in the terminal, against a computer that plays to a plan.
 
 **Repository:** https://github.com/gracelab-rawnak/comp1110-project
 
-**Interactive app:** not built yet (Google AI Studio link to be added)
+**Interactive app:** https://ai.studio/apps/999567df-b6d2-4669-8992-dd02464a3c23
 
 ## Description
 
